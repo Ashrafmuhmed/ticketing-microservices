@@ -8,7 +8,7 @@ import { createTicketValidator, updateTicketValidator } from "../validators";
 import { TicketRepository } from "../repository/ticket.repository";
 import { NotAuthorizedError } from "../errors/not-authorized-error";
 import { TicketCreatedPublisher } from "../events/publishers/ticket-created-publisher";
-
+import { natsWrapper } from "../nats-wrapper";
 const router = Router();
 
 router.post(
@@ -23,7 +23,7 @@ router.post(
       price,
       userId: req.currentUser!.id,
     });
-    await new TicketCreatedPublisher(client).publish({
+    await new TicketCreatedPublisher(natsWrapper.client).publish({
       id: ticket.id,
       price: ticket.price,
       userId: ticket.userId,
