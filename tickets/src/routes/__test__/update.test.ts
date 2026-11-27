@@ -2,6 +2,7 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { signin } from "../../test/setup";
 import { app } from "../../app";
+jest.mock("../../nats-wrapper");
 
 const createTicket = (cookie: string[] = signin(), title = "concert") =>
   request(app)

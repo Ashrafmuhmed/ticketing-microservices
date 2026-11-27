@@ -2,7 +2,8 @@ import request from "supertest";
 import { signin } from "../../test/setup";
 import { app } from "../../app";
 import { TicketRepository } from "../../repository/ticket.repository";
-
+import { natsWrapper } from "../../nats-wrapper";
+jest.mock("../../nats-wrapper");
 const postTicket = (body: object = {}, cookie: string[] = signin()) =>
   request(app).post("/api/tickets").set("Cookie", cookie).send(body);
 
@@ -42,6 +43,7 @@ describe("POST /api/tickets", () => {
     const tickets = await TicketRepository.findAllTickets({});
     expect(tickets).toHaveLength(1);
     expect(tickets[0]!.title).toEqual("concert");
+    expect(natsWrapper.client.publish).toHaveBeenCalled();
     expect(tickets[0]!.price).toEqual(20);
   });
 });

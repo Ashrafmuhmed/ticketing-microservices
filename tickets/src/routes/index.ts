@@ -3,11 +3,13 @@ import {
   NotFoundError,
   requireAuth,
   validateRequest,
+  BadRequestError,
 } from "@ashraf.tickets/common";
 import { createTicketValidator, updateTicketValidator } from "../validators";
 import { TicketRepository } from "../repository/ticket.repository";
 import { NotAuthorizedError } from "../errors/not-authorized-error";
 import { TicketCreatedPublisher } from "../events/publishers/ticket-created-publisher";
+import { TicketUpdatedPublisher } from "../events/publishers/ticket-updated-publisher";
 import { natsWrapper } from "../nats-wrapper";
 const router = Router();
 
@@ -63,6 +65,13 @@ router.put(
     const updated = await TicketRepository.updateTicket(req.params.id, {
       title,
       price,
+    });
+    if (!updated) throw new BadRequestError("error");
+    await new TicketUpdatedPublisher(natsWrapper.client).publish({
+      id: updated.id,
+      price: updated.price,
+      userId: updated.userId,
+      title: updated.title,
     });
     res.send(updated);
   },

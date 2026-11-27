@@ -15,6 +15,7 @@ beforeEach(async () => {
   const collections = await mongoose.connection.db?.collections();
   if (collections)
     for (const collection of collections) await collection.deleteMany({});
+  jest.clearAllMocks();
 });
 
 afterAll(async () => {

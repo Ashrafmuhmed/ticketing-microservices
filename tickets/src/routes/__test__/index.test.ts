@@ -1,6 +1,7 @@
 import request from "supertest";
 import { signin } from "../../test/setup";
 import { app } from "../../app";
+jest.mock("../../nats-wrapper");
 
 // titles are unique in the model, so each ticket needs its own title
 const createTicket = (title: string) =>
