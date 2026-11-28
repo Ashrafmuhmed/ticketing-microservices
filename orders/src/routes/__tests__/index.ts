@@ -4,8 +4,8 @@ import { app } from "../../app";
 import { signin } from "../../test/setup";
 import { TicketModel } from "../../models/tickets";
 import { OrderModel } from "../../models/orders";
-import { OrderStatus } from "../../types/order-status";
-
+import { OrderStatus } from "@ashraf.tickets/common";
+import { natsWrapper } from "../../nats-wrapper";
 const createTicket = ({ title, price }: { title: string; price: number }) =>
   TicketModel.create({ title, price });
 
@@ -42,9 +42,18 @@ describe("POST /api/orders/", () => {
       .send({ ticketId: ticket.id })
       .expect(201);
 
+    const publishMock = natsWrapper.client.publish as jest.Mock;
+    const [subject, json] = publishMock.mock.calls[0];
+    const data = JSON.parse(json);
+
+    expect(subject).toEqual("order:created");
+    expect(data.ticket.id).toEqual(ticket.id);
+    expect(data.ticket.price).toEqual(20);
+    
     expect(res.body.status).toEqual(OrderStatus.Created);
     expect(res.body.ticket.id).toEqual(ticket.id);
     expect(await OrderModel.countDocuments()).toEqual(1);
+    expect(natsWrapper.client.publish).toHaveBeenCalled();
   });
   it("reserves a ticket when it has an order but cancelled", async () => {
     const ticket = await TicketModel.create({ title: "concert", price: 20 });
@@ -156,5 +165,27 @@ describe("DELETE /api/orders/orderId", () => {
 
     const updated = await OrderModel.findById(order.id);
     expect(updated!.status).toEqual(OrderStatus.Cancelled);
+  });
+  it("emits an order cancelled event", async () => {
+    const ticket = await TicketModel.create({ title: "concert", price: 20 });
+    const user = signin();
+
+    const { body: order } = await request(app)
+      .post("/api/orders")
+      .set("Cookie", user)
+      .send({ ticketId: ticket.id })
+      .expect(201);
+
+    await request(app)
+      .delete(`/api/orders/${order.id}`)
+      .set("Cookie", user)
+      .expect(204);
+
+    expect(natsWrapper.client.publish).toHaveBeenCalledTimes(2);
+    expect(natsWrapper.client.publish).toHaveBeenLastCalledWith(
+      "order:cancelled",
+      expect.any(String),
+      expect.any(Function),
+    );
   });
 });

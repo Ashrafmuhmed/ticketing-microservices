@@ -5,6 +5,8 @@ import { app } from "../app";
 
 let mongo: MongoMemoryServer;
 
+jest.mock("../nats-wrapper");
+
 beforeAll(async () => {
   process.env.JWT_SECRET = "asdfasd";
   mongo = await MongoMemoryServer.create();
@@ -22,7 +24,6 @@ afterAll(async () => {
   await mongoose.connection.close();
   if (mongo) await mongo.stop();
 });
-
 
 export const signin = (
   id: string = new mongoose.Types.ObjectId().toHexString(),
