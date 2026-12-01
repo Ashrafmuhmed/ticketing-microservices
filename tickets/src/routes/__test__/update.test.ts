@@ -2,6 +2,7 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { signin } from "../../test/setup";
 import { app } from "../../app";
+import { TicketModel } from "../../models/ticket";
 jest.mock("../../nats-wrapper");
 
 const createTicket = (cookie: string[] = signin(), title = "concert") =>
@@ -64,6 +65,17 @@ describe("PUT /api/tickets/:id", () => {
     const res = await createTicket(cookie, "concert");
 
     await putTicket(res.body.id, { title: "taken", price: 20 }, cookie).expect(400);
+  });
+
+  it("returns a 400 if the ticket is reserved", async () => {
+    const cookie = signin();
+    const res = await createTicket(cookie);
+
+    const ticket = await TicketModel.findById(res.body.id);
+    ticket!.set({ orderId: new mongoose.Types.ObjectId().toHexString() });
+    await ticket!.save();
+
+    await putTicket(res.body.id, { title: "new title", price: 100 }, cookie).expect(400);
   });
 
   it("updates the ticket provided valid inputs", async () => {

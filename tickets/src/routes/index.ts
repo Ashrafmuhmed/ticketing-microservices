@@ -62,6 +62,9 @@ router.put(
     if (ticket.userId !== req.currentUser!.id) {
       throw new NotAuthorizedError();
     }
+    if (ticket.orderId) {
+      throw new BadRequestError("Cannot edit a reserved ticket");
+    }
     const { title, price } = req.body;
     const updated = await TicketRepository.updateTicket(req.params.id, {
       title,
