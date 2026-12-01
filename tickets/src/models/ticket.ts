@@ -18,6 +18,8 @@ const ticketSchema = new Schema(
     },
   },
   {
+    optimisticConcurrency: true,
+    versionKey: "version",
     toJSON: {
       transform(doc, ret) {
         const { _id, __v, ...rest } = ret;

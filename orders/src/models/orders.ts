@@ -15,6 +15,8 @@ const orderSchema = new Schema(
     ticket: { type: Schema.Types.ObjectId, ref: "Tickets", required: true },
   },
   {
+    optimisticConcurrency:true,
+    versionKey: "version",
     toJSON: {
       transform(doc, ret) {
         const { _id, __v, ...rest } = ret;

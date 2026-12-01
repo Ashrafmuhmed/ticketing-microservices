@@ -36,11 +36,12 @@ export const TicketRepository = {
     return await TicketModel.findById(id);
   },
   async updateTicket(id: string, attrs: { title: string; price: number }) {
+    const ticket = await TicketModel.findById(id);
+    if (!ticket) return null;
     try {
-      return await TicketModel.findByIdAndUpdate(id, attrs, {
-        returnDocument: "after",
-        runValidators: true,
-      });
+      ticket.set(attrs);
+      await ticket.save();
+      return ticket;
     } catch (err) {
       return handleWriteError(err);
     }

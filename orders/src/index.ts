@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import { app } from "./app";
 import { natsWrapper } from "./nats-wrapper";
+import { ticketCreatedListener } from "./events/listeners/ticket-created-listener";
+import { TicketUpdatedListener } from "./events/listeners/ticket-updated-listener";
 const start = async () => {
   if (!process.env.JWT_SECRET) {
     throw new Error("jwt secret is required");
@@ -34,6 +36,8 @@ const start = async () => {
     console.log(err);
     process.exit(1);
   }
+  new ticketCreatedListener(natsWrapper.client).listen();
+  new TicketUpdatedListener(natsWrapper.client).listen();
   app.listen(3000, () => {
     console.log("Orders service is listening on 3000");
   });

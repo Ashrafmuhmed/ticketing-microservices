@@ -30,6 +30,7 @@ router.post(
       price: ticket.price,
       userId: ticket.userId,
       title: ticket.title,
+      version: ticket.version,
     });
     res.status(201).send(ticket);
   },
@@ -72,6 +73,7 @@ router.put(
       price: updated.price,
       userId: updated.userId,
       title: updated.title,
+      version: updated.version,
     });
     res.send(updated);
   },
