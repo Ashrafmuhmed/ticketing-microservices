@@ -13,7 +13,7 @@ router.post(
     const { email, password } = req.body;
     const user = await UserRepository.createUser({ email, password });
     const userJwt = jwt.sign(
-      { email: user.email, userId: user._id },
+      { id: user.id, email: user.email },
       process.env.JWT_SECRET!,
     );
     req.session = { jwt: userJwt };
